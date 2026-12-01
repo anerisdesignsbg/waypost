@@ -62,6 +62,7 @@ $docsway_svg = array(
 			<a href="#how">How it works</a>
 			<a href="#pricing">Pricing</a>
 			<a href="#faq">FAQ</a>
+			<a href="#contact">Contact</a>
 			<a href="<?php echo esc_url( $docsway_site['demo'] ); ?>">Live demo</a>
 			<a class="ads-btn ads-btn--small ads-btn--light" href="<?php echo esc_url( $docsway_site['wporg'] ); ?>">Download free</a>
 		</nav>
@@ -303,6 +304,7 @@ $docsway_svg = array(
 				'What happens when a Pro licence expires?'   => 'Pro keeps working. Only updates and support stop until you renew.',
 				'Can I get a refund?'                        => 'Yes. If Docsway Pro is not right for you, ask within 30 days for a full refund, no questions asked.',
 				'Is any personal data stored?'               => 'Search insights store only the words searched and how many results they found. Nothing is sent to Aneris Designs.',
+				'Do you have an affiliate programme?'        => sprintf( 'Yes. Recommend Docsway Pro on your site, newsletter or channel and earn %d%% of each sale, including renewals. Get in touch with the form below and we will send you your links.', (int) $docsway_site['affiliate_rate'] ),
 			);
 			foreach ( $docsway_faq as $docsway_question => $docsway_answer ) :
 				?>
@@ -311,6 +313,67 @@ $docsway_svg = array(
 					<p><?php echo esc_html( $docsway_answer ); ?></p>
 				</details>
 			<?php endforeach; ?>
+		</div>
+	</section>
+
+	<section class="ads-section ads-section--tint" id="contact" aria-labelledby="ads-contact-title">
+		<div class="ads-wrap ads-contact">
+			<div class="ads-contact__intro">
+				<p class="ads-kicker ads-kicker--left">Contact</p>
+				<h2 class="ads-title ads-title--left" id="ads-contact-title">Talk to us</h2>
+				<p class="ads-contact__lead">Questions before buying, licences for your agency, or help with Docsway Pro. Send a message and a person replies, usually within one working day.</p>
+				<ul class="ads-contact__list">
+					<li><?php echo wp_kses( $docsway_icon( 'blocks' ), $docsway_svg ); ?><span><strong>Agencies.</strong> The 5 and 25 site licences cover your client sites. Ask us about larger numbers.</span></li>
+					<li><?php echo wp_kses( $docsway_icon( 'spark' ), $docsway_svg ); ?><span><strong>Affiliates.</strong> Earn <?php echo esc_html( (int) $docsway_site['affiliate_rate'] ); ?>% of every sale you refer, renewals included. <a href="<?php echo esc_url( $docsway_site['affiliate_terms'] ); ?>">Read the terms</a>, then <a href="#contact" data-topic="affiliate">ask to join</a>.</span></li>
+					<li><?php echo wp_kses( $docsway_icon( 'thumb' ), $docsway_svg ); ?><span><strong>Free version.</strong> For help with the free plugin, the <a href="<?php echo esc_url( trailingslashit( $docsway_site['wporg'] ) . '#support' ); ?>">WordPress.org support forum</a> is the quickest route.</span></li>
+				</ul>
+			</div>
+			<?php
+			$docsway_result   = isset( $_GET['contact'] ) ? sanitize_key( wp_unslash( $_GET['contact'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- display only.
+			$docsway_messages = Docsway_Site_Contact::messages();
+			$docsway_topic    = isset( $_GET['topic'] ) ? sanitize_key( wp_unslash( $_GET['topic'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- display only.
+			?>
+			<form class="ads-contact__form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" data-ads-contact novalidate>
+				<input type="hidden" name="action" value="<?php echo esc_attr( Docsway_Site_Contact::ACTION ); ?>">
+				<input type="hidden" name="ads_ts" value="<?php echo esc_attr( time() ); ?>">
+				<div class="ads-contact__trap" aria-hidden="true">
+					<label for="ads-company">Company</label>
+					<input id="ads-company" type="text" name="ads_company" tabindex="-1" autocomplete="off">
+				</div>
+				<div class="ads-field-row">
+					<p class="ads-field">
+						<label for="ads-name">Your name <span aria-hidden="true">*</span></label>
+						<input id="ads-name" type="text" name="name" autocomplete="name" placeholder="Jane Doe" maxlength="100" required>
+					</p>
+					<p class="ads-field">
+						<label for="ads-email">Email address <span aria-hidden="true">*</span></label>
+						<input id="ads-email" type="email" name="email" autocomplete="email" placeholder="jane@yourcompany.com" maxlength="200" required>
+					</p>
+				</div>
+				<div class="ads-field-row">
+					<p class="ads-field">
+						<label for="ads-topic">What is it about?</label>
+						<select id="ads-topic" name="topic">
+							<?php foreach ( Docsway_Site_Contact::topics() as $docsway_value => $docsway_label ) : ?>
+								<option value="<?php echo esc_attr( $docsway_value ); ?>"<?php selected( $docsway_topic, $docsway_value ); ?>><?php echo esc_html( $docsway_label ); ?></option>
+							<?php endforeach; ?>
+						</select>
+					</p>
+					<p class="ads-field">
+						<label for="ads-site">Your website</label>
+						<input id="ads-site" type="url" name="site" autocomplete="url" placeholder="Optional" maxlength="200">
+					</p>
+				</div>
+				<p class="ads-field">
+					<label for="ads-message">Your message <span aria-hidden="true">*</span></label>
+					<textarea id="ads-message" name="message" rows="6" maxlength="5000" placeholder="How can we help?" required></textarea>
+				</p>
+				<div class="ads-contact__foot">
+					<button class="ads-btn" type="submit">Send message <?php echo wp_kses( $docsway_icon( 'arrow' ), $docsway_svg ); ?></button>
+					<p class="ads-contact__note">We only use your details to reply.</p>
+				</div>
+				<p class="ads-contact__status<?php echo 'sent' === $docsway_result ? ' is-sent' : ( $docsway_result ? ' is-error' : '' ); ?>" role="status" aria-live="polite"><?php echo isset( $docsway_messages[ $docsway_result ] ) ? esc_html( $docsway_messages[ $docsway_result ] ) : ''; ?></p>
+			</form>
 		</div>
 	</section>
 
@@ -341,6 +404,8 @@ $docsway_svg = array(
 			<a href="<?php echo esc_url( $docsway_site['demo'] ); ?>">Live demo and docs</a>
 			<a href="#pricing">Pricing</a>
 			<a href="#faq">FAQ</a>
+			<a href="#contact" data-topic="affiliate">Affiliates</a>
+			<a href="#contact">Contact</a>
 		</nav>
 		<p class="ads-footer__copy">&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> Aneris Designs</p>
 	</div>

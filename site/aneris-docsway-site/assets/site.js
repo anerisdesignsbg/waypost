@@ -1,4 +1,4 @@
-/* Aneris Docsway product site: mobile menu and the yearly / lifetime price switch. */
+/* Aneris Docsway product site: mobile menu, the yearly / lifetime price switch and the contact form. */
 ( function () {
 	'use strict';
 
@@ -47,4 +47,63 @@
 			setCycle( b.getAttribute( 'data-cycle' ) );
 		} );
 	} );
+
+	// Links such as "Affiliates" choose the matching topic in the contact form.
+	var topic = document.getElementById( 'ads-topic' );
+	document.addEventListener( 'click', function ( e ) {
+		var link = e.target.closest( '[data-topic]' );
+		if ( link && topic ) {
+			topic.value = link.getAttribute( 'data-topic' );
+		}
+	} );
+
+	// Sends the contact form without leaving the page. Without JavaScript it posts normally.
+	var form = document.querySelector( '[data-ads-contact]' );
+	if ( form && window.fetch && window.FormData ) {
+		var status = form.querySelector( '.ads-contact__status' );
+		var button = form.querySelector( 'button[type="submit"]' );
+		var texts = ( window.docswaySite && window.docswaySite.messages ) || {};
+		var show = function ( key ) {
+			status.textContent = texts[ key ] || texts.failed || '';
+			status.className = 'ads-contact__status ' + ( 'sent' === key ? 'is-sent' : 'is-error' );
+		};
+		form.addEventListener( 'submit', function ( e ) {
+			e.preventDefault();
+			var bad = null;
+			form.querySelectorAll( '[required]' ).forEach( function ( el ) {
+				var ok = el.value.trim() !== '' && ( 'email' !== el.type || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( el.value.trim() ) );
+				el.classList.toggle( 'is-invalid', ! ok );
+				el.setAttribute( 'aria-invalid', ok ? 'false' : 'true' );
+				bad = bad || ( ok ? null : el );
+			} );
+			if ( bad ) {
+				show( 'missing' );
+				bad.focus();
+				return;
+			}
+			var data = new FormData( form );
+			data.append( 'ajax', '1' );
+			button.disabled = true;
+			fetch( form.getAttribute( 'action' ), { method: 'POST', body: data, credentials: 'same-origin' } )
+				.then( function ( r ) {
+					return r.json();
+				} )
+				.then( function ( json ) {
+					show( json && json.result ? json.result : 'failed' );
+					if ( json && 'sent' === json.result ) {
+						form.querySelectorAll( 'input[type="text"], input[type="email"], input[type="url"], textarea' ).forEach( function ( el ) {
+							if ( 'ads_company' !== el.name ) {
+								el.value = '';
+							}
+						} );
+					}
+				} )
+				.catch( function () {
+					show( 'failed' );
+				} )
+				.then( function () {
+					button.disabled = false;
+				} );
+		} );
+	}
 }() );

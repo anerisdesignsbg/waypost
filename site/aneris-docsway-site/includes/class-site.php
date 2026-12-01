@@ -20,6 +20,10 @@ class Docsway_Site {
 				'wporg'      => 'https://wordpress.org/plugins/aneris-docsway/',
 				'demo'       => 'https://anerisdesigns.co/docsway-demo/',
 				'company'    => 'https://anerisdesigns.co/',
+				// Contact form messages go here; empty means the site's admin email (Settings, General).
+				'contact_email' => '',
+				'affiliate_terms' => 'https://product.freemius.com/44694/aneris-docsway-pro/legal/affiliate-program/',
+				'affiliate_rate'  => 30,
 				'checkout'   => $checkout,
 				'coupon'     => 'LAUNCH30',
 				'coupon_off' => 30,
@@ -158,6 +162,7 @@ class Docsway_Site {
 		}
 		wp_enqueue_style( 'docsway-site', DOCSWAY_SITE_URL . 'assets/site.css', array(), DOCSWAY_SITE_VERSION );
 		wp_enqueue_script( 'docsway-site', DOCSWAY_SITE_URL . 'assets/site.js', array(), DOCSWAY_SITE_VERSION, true );
+		wp_localize_script( 'docsway-site', 'docswaySite', array( 'messages' => Docsway_Site_Contact::messages() ) );
 	}
 
 	public static function title( $title ) {

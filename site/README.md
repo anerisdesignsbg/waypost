@@ -1,6 +1,6 @@
 # Aneris Docsway product site
 
-A landing page for Aneris Docsway at **https://anerisdesigns.co/aneris-docsway/**, on its own WordPress. The `aneris-docsway-site` plugin draws the whole page (hero, live search box, how it works, features, Pro, Free and Pro table, pricing with a yearly / lifetime switch, FAQ), so it looks the same with any theme. Every other address on that WordPress goes to the landing page.
+A landing page for Aneris Docsway at **https://anerisdesigns.co/aneris-docsway/**, on its own WordPress. The `aneris-docsway-site` plugin draws the whole page (hero, live search box, how it works, features, Pro, Free and Pro table, pricing with a yearly / lifetime switch, FAQ, contact form), so it looks the same with any theme. Every other address on that WordPress goes to the landing page.
 
 ## Work on it locally
 
@@ -11,6 +11,8 @@ A landing page for Aneris Docsway at **https://anerisdesigns.co/aneris-docsway/*
 | `npm run site:zip` | Builds `dist/aneris-docsway-site-<version>.zip` |
 
 The page is `aneris-docsway-site/templates/landing.php`, the styles `assets/site.css`, and the menu and price switch `assets/site.js`. Prices, Buy links, the WordPress.org and demo links and the launch offer are in `Docsway_Site::config()` in `includes/class-site.php`. The launch offer hides itself after its end date.
+
+The contact form (`includes/class-contact.php`) emails messages to the site's admin email under **Settings, General**, with Reply-To set to the sender. To send them somewhere else, set `contact_email` in `Docsway_Site::config()`. Spam is kept out with a hidden field, a minimum time on the page and five messages an hour per visitor. The affiliate commission and terms link shown on the page are `affiliate_rate` and `affiliate_terms` in the same config.
 
 Images are copies of `marketing/website/screenshots/`. After retaking the screenshots, copy the ones used here into `aneris-docsway-site/assets/img/` again.
 
@@ -28,13 +30,17 @@ It uses the main domain's SSL certificate, so nothing else needs setting up.
 
 ### 2. Install the plugin
 
-1. **Plugins, Add New, Upload Plugin:** choose `aneris-docsway-site-1.0.0.zip`, press **Install Now**, then **Activate**.
+1. **Plugins, Add New, Upload Plugin:** choose `aneris-docsway-site-<version>.zip`, press **Install Now**, then **Activate**.
 2. That is all. Activating it creates the home page, sets it as the front page, sets the site title and icon, turns on plain page addresses and moves WordPress's sample post and page to the bin.
 3. Open https://anerisdesigns.co/aneris-docsway/ to check it.
 
 If something looks wrong, **Tools, Docsway site, Set up again** repeats the setup.
 
-### 3. Optional
+### 3. Check the contact form
+
+Send yourself a test message from the form at the bottom of the page. If nothing arrives (check spam), the host is not sending WordPress email reliably: install **WP Mail SMTP** and connect it to your email account.
+
+### 4. Optional
 
 - **Settings, Discussion:** untick comments, as the site has none.
 - **Settings, Reading:** leave "Discourage search engines" unticked so the page can be found.
