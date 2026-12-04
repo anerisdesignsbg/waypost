@@ -37,37 +37,9 @@ $docsway_svg = array(
 	'svg'  => array( 'class' => true, 'viewbox' => true, 'aria-hidden' => true, 'focusable' => true ),
 	'path' => array( 'd' => true ),
 );
-?><!DOCTYPE html>
-<html <?php language_attributes(); ?>>
-<head>
-	<meta charset="<?php bloginfo( 'charset' ); ?>">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<?php wp_head(); ?>
-</head>
-<body <?php body_class( 'ads-body' ); ?>>
-<?php wp_body_open(); ?>
-<a class="ads-skip" href="#ads-main">Skip to content</a>
-
-<header class="ads-header" id="ads-top">
-	<div class="ads-wrap ads-header__inner">
-		<a class="ads-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-			<img src="<?php echo esc_url( Docsway_Site::img( 'icon.svg' ) ); ?>" alt="" width="36" height="36">
-			<span><span class="ads-brand__pre">Aneris</span> Docsway</span>
-		</a>
-		<button class="ads-nav-toggle" type="button" aria-expanded="false" aria-controls="ads-nav">
-			<span class="screen-reader-text">Menu</span><span class="ads-burger" aria-hidden="true"></span>
-		</button>
-		<nav class="ads-nav" id="ads-nav" aria-label="Main">
-			<a href="#features">Features</a>
-			<a href="#how">How it works</a>
-			<a href="#pricing">Pricing</a>
-			<a href="#faq">FAQ</a>
-			<a href="#contact">Contact</a>
-			<a href="<?php echo esc_url( $docsway_site['demo'] ); ?>">Live demo</a>
-			<a class="ads-btn ads-btn--small ads-btn--light" href="<?php echo esc_url( $docsway_site['wporg'] ); ?>">Download free</a>
-		</nav>
-	</div>
-</header>
+$docsway_base = '';
+require DOCSWAY_SITE_DIR . 'templates/parts/header.php';
+?>
 
 <main id="ads-main">
 
@@ -390,27 +362,4 @@ $docsway_svg = array(
 
 </main>
 
-<footer class="ads-footer">
-	<div class="ads-wrap ads-footer__inner">
-		<div class="ads-footer__brand">
-			<a class="ads-brand ads-brand--dark" href="<?php echo esc_url( home_url( '/' ) ); ?>">
-				<img src="<?php echo esc_url( Docsway_Site::img( 'icon.svg' ) ); ?>" alt="" width="32" height="32">
-				<span><span class="ads-brand__pre">Aneris</span> Docsway</span>
-			</a>
-			<p>A documentation plugin for WordPress by <a href="<?php echo esc_url( $docsway_site['company'] ); ?>">Aneris Designs</a>.</p>
-		</div>
-		<nav class="ads-footer__links" aria-label="Footer">
-			<a href="<?php echo esc_url( $docsway_site['wporg'] ); ?>">WordPress.org</a>
-			<a href="<?php echo esc_url( $docsway_site['demo'] ); ?>">Live demo and docs</a>
-			<a href="#pricing">Pricing</a>
-			<a href="#faq">FAQ</a>
-			<a href="#contact" data-topic="affiliate">Affiliates</a>
-			<a href="#contact">Contact</a>
-		</nav>
-		<p class="ads-footer__copy">&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> Aneris Designs</p>
-	</div>
-</footer>
-
-<?php wp_footer(); ?>
-</body>
-</html>
+<?php require DOCSWAY_SITE_DIR . 'templates/parts/footer.php';

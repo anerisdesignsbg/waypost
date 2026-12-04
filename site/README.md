@@ -14,6 +14,10 @@ The page is `aneris-docsway-site/templates/landing.php`, the styles `assets/site
 
 The contact form (`includes/class-contact.php`) emails messages to the site's admin email under **Settings, General**, with Reply-To set to the sender. To send them somewhere else, set `contact_email` in `Docsway_Site::config()`. Spam is kept out with a hidden field, a minimum time on the page and five messages an hour per visitor. The affiliate commission and terms link shown on the page are `affiliate_rate` and `affiliate_terms` in the same config.
 
+The **Privacy and terms** page (`/privacy/`, `templates/privacy.php`) explains that Freemius is the merchant of record, what data the site and plugins collect, the licence terms and refunds. It is set as WordPress's privacy policy page. The contact address and "last updated" date on it are `privacy_email` and `privacy_updated` in `Docsway_Site::config()`; update the date whenever the text changes. Header and footer are shared through `templates/parts/`.
+
+After uploading a new version of the plugin, opening any dashboard page runs the setup again, which adds anything the new version needs (such as the privacy page).
+
 Images are copies of `marketing/website/screenshots/`. After retaking the screenshots, copy the ones used here into `aneris-docsway-site/assets/img/` again.
 
 ## Putting it live

@@ -9,7 +9,8 @@ defined( 'ABSPATH' ) || exit;
 
 class Docsway_Site {
 
-	const HOME_META = '_docsway_site_home';
+	const HOME_META    = '_docsway_site_home';
+	const PRIVACY_META = '_docsway_site_privacy';
 
 	/** Links and offers used on the page. */
 	public static function config() {
@@ -24,6 +25,9 @@ class Docsway_Site {
 				'contact_email' => '',
 				'affiliate_terms' => 'https://product.freemius.com/44694/aneris-docsway-pro/legal/affiliate-program/',
 				'affiliate_rate'  => 30,
+				// Shown on the Privacy and terms page for questions about personal data.
+				'privacy_email'   => 'studio@anerisdesigns.co',
+				'privacy_updated' => '4 December 2026',
 				'checkout'   => $checkout,
 				'coupon'     => 'LAUNCH30',
 				'coupon_off' => 30,
@@ -59,11 +63,34 @@ class Docsway_Site {
 		add_filter( 'pre_get_document_title', array( __CLASS__, 'title' ) );
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_post_docsway_site_setup', array( __CLASS__, 'handle_setup' ) );
+		add_action( 'admin_init', array( __CLASS__, 'maybe_upgrade' ) );
 	}
 
 	public static function home_id() {
 		$ids = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'meta_key' => self::HOME_META, 'fields' => 'ids', 'posts_per_page' => 1 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 		return $ids ? (int) $ids[0] : 0;
+	}
+
+	public static function privacy_id() {
+		$ids = get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'meta_key' => self::PRIVACY_META, 'fields' => 'ids', 'posts_per_page' => 1 ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
+		return $ids ? (int) $ids[0] : 0;
+	}
+
+	public static function privacy_url() {
+		$id = self::privacy_id();
+		return $id ? get_permalink( $id ) : home_url( '/' );
+	}
+
+	private static function is_privacy() {
+		$id = self::privacy_id();
+		return $id && is_page( $id );
+	}
+
+	/** After uploading a new version, adds whatever the new version needs (such as the privacy page). */
+	public static function maybe_upgrade() {
+		if ( DOCSWAY_SITE_VERSION !== get_option( 'docsway_site_version' ) && current_user_can( 'manage_options' ) ) {
+			self::setup();
+		}
 	}
 
 	private static function is_landing() {
@@ -89,6 +116,24 @@ class Docsway_Site {
 			}
 			update_post_meta( $home, self::HOME_META, 1 );
 		}
+		$privacy = self::privacy_id();
+		if ( ! $privacy ) {
+			$privacy = wp_insert_post(
+				array(
+					'post_type'    => 'page',
+					'post_status'  => 'publish',
+					'post_title'   => 'Privacy and terms',
+					'post_name'    => 'privacy',
+					'post_content' => '<p>This page is drawn by the Aneris Docsway Site plugin. Edit the text in templates/privacy.php.</p>',
+				)
+			);
+			if ( $privacy && ! is_wp_error( $privacy ) ) {
+				update_post_meta( $privacy, self::PRIVACY_META, 1 );
+			}
+		}
+		if ( $privacy && ! is_wp_error( $privacy ) ) {
+			update_option( 'wp_page_for_privacy_policy', (int) $privacy );
+		}
 		update_option( 'show_on_front', 'page' );
 		update_option( 'page_on_front', $home );
 		update_option( 'blogname', 'Aneris Docsway' );
@@ -111,6 +156,7 @@ class Docsway_Site {
 			}
 		}
 		update_option( 'docsway_site_built', time(), false );
+		update_option( 'docsway_site_version', DOCSWAY_SITE_VERSION, false );
 		flush_rewrite_rules();
 	}
 
@@ -131,12 +177,15 @@ class Docsway_Site {
 	}
 
 	public static function template( $template ) {
-		return self::is_landing() ? DOCSWAY_SITE_DIR . 'templates/landing.php' : $template;
+		if ( self::is_landing() ) {
+			return DOCSWAY_SITE_DIR . 'templates/landing.php';
+		}
+		return self::is_privacy() ? DOCSWAY_SITE_DIR . 'templates/privacy.php' : $template;
 	}
 
 	/** Every other front-end address (old links, sample content, archives, feeds, search) goes to the landing page. */
 	public static function redirect() {
-		if ( self::is_landing() || ! self::home_id() || is_robots() || is_favicon() || is_preview() || is_customize_preview() || get_query_var( 'sitemap' ) ) {
+		if ( self::is_landing() || self::is_privacy() || ! self::home_id() || is_robots() || is_favicon() || is_preview() || is_customize_preview() || get_query_var( 'sitemap' ) ) {
 			return;
 		}
 		wp_safe_redirect( home_url( '/' ), 302, 'Aneris Docsway' );
@@ -145,7 +194,7 @@ class Docsway_Site {
 
 	/** The landing page uses only its own styles, so the theme cannot change it. */
 	public static function assets() {
-		if ( ! self::is_landing() ) {
+		if ( ! self::is_landing() && ! self::is_privacy() ) {
 			return;
 		}
 		$keep  = array( 'admin-bar', 'dashicons' );
@@ -166,6 +215,9 @@ class Docsway_Site {
 	}
 
 	public static function title( $title ) {
+		if ( self::is_privacy() ) {
+			return 'Privacy and terms | Aneris Docsway';
+		}
 		return self::is_landing() ? 'Aneris Docsway: documentation site and smart search for WordPress' : $title;
 	}
 
